@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Example 4: Bootstrap 5 Job Application Tracker | CET138</title>
+  <!-- Official Bootstrap 5.3.3 CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+  <!-- Responsive Bootstrap Navbar -->
+  <nav id="top" class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#top">GradTrack <span class="badge text-bg-primary ms-1">Bootstrap 5</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link active" href="#kpi-row">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="#applications">Applications</a></li>
+          <li class="nav-item"><a class="nav-link" href="#prep-accordion">Interview Prep</a></li>
+        </ul>
+        <div class="d-flex gap-2">
+          <a class="btn btn-outline-light btn-sm" href="../index.html#section-bootstrap">← Back to Portfolio</a>
+          <a class="btn btn-primary btn-sm" href="05-javascript-budget-app.html">Next: JS App →</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <!-- Offline fallback warning shown only if Bootstrap CDN failed to load -->
+    <div id="cdn-warning" class="alert alert-warning d-none" role="alert">
+      <strong>Offline Notice:</strong> Bootstrap 5 CSS/JS is loaded from the official jsDelivr CDN. Connect to the internet to see full Bootstrap styling and modal transitions.
+    </div>
+
+    <!-- Header Banner -->
+    <div class="p-4 mb-4 bg-white border rounded-3 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <h1 class="h3 mb-1">Working Example 4: Bootstrap 5 Job Application Tracker</h1>
+        <p class="text-body-secondary mb-0">
+          Built with Bootstrap's 12-column responsive grid, utility classes, Modal form validation, Toast alerts, and Accordion components.
+        </p>
+      </div>
+      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
+        + Add Application
+      </button>
+    </div>
+
+    <!-- 12-Column Responsive KPI Cards -->
+    <section id="kpi-row" class="row g-3 mb-4" aria-label="Application statistics">
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card shadow-sm h-100 border-0">
+          <div class="card-body">
+            <span class="text-uppercase small fw-semibold text-body-secondary">Total Applied</span>
+            <div id="stat-total" class="display-6 fw-bold mt-1">4</div>
+            <span class="badge text-bg-secondary mt-2">col-12 col-sm-6 col-xl-3</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card shadow-sm h-100 border-0">
+          <div class="card-body">
+            <span class="text-uppercase small fw-semibold text-body-secondary">Interviews</span>
+            <div id="stat-interview" class="display-6 fw-bold text-primary mt-1">2</div>
+            <span class="badge text-bg-primary mt-2">Active Stage</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card shadow-sm h-100 border-0">
+          <div class="card-body">
+            <span class="text-uppercase small fw-semibold text-body-secondary">Offers</span>
+            <div id="stat-offer" class="display-6 fw-bold text-success mt-1">1</div>
+            <span class="badge text-bg-success mt-2">Shortlisted</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card shadow-sm h-100 border-0">
+          <div class="card-body">
+            <span class="text-uppercase small fw-semibold text-body-secondary">Pending Reply</span>
+            <div id="stat-pending" class="display-6 fw-bold text-warning-emphasis mt-1">1</div>
+            <span class="badge text-bg-warning mt-2">Follow Up</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content Grid: 8 cols Table + 4 cols Accordion -->
+    <div class="row g-4">
+      <section id="applications" class="col-12 col-lg-8">
+        <div class="card shadow-sm border-0">
+          <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h2 class="h5 mb-0">Junior Developer Applications</h2>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Filter by status">
+              <button type="button" class="btn btn-outline-secondary active" data-filter="All">All</button>
+              <button type="button" class="btn btn-outline-primary" data-filter="Interview">Interview</button>
+              <button type="button" class="btn btn-outline-success" data-filter="Offer">Offer</button>
+              <button type="button" class="btn btn-outline-warning" data-filter="Applied">Applied</button>
+            </div>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th scope="col">Company</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Stack</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="app-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside id="prep-accordion" class="col-12 col-lg-4">
+        <div class="card shadow-sm border-0">
+          <div class="card-header bg-white py-3">
+            <h2 class="h5 mb-0">Bootstrap Components Used</h2>
+          </div>
+          <div class="card-body">
+            <div class="accordion" id="bsAccordion">
+              <div class="accordion-item">
+                <h3 class="accordion-header">
+                  <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#acc1" aria-expanded="true">
+                    12-Column Responsive Grid
+                  </button>
+                </h3>
+                <div id="acc1" class="accordion-collapse collapse show" data-bs-parent="#bsAccordion">
+                  <div class="accordion-body small text-body-secondary">
+                    The four KPI cards stack cleanly on phones (<code>col-12</code>), show two per row on tablets (<code>col-sm-6</code>), and four across on wide monitors (<code>col-xl-3</code>).
+                  </div>
+                </div>
+              </div>
+              <div class="accordion-item">
+                <h3 class="accordion-header">
+                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#acc2" aria-expanded="false">
+                    Modal + Validation + Toast
+                  </button>
+                </h3>
+                <div id="acc2" class="accordion-collapse collapse" data-bs-parent="#bsAccordion">
+                  <div class="accordion-body small text-body-secondary">
+                    Click <strong>+ Add Application</strong> to open a Bootstrap Modal form using <code>needs-validation</code>. Submitting valid data updates the table and triggers a live Bootstrap Toast.
+                  </div>
+                </div>
+              </div>
+              <div class="accordion-item">
+                <h3 class="accordion-header">
+                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#acc3" aria-expanded="false">
+                    Utility Classes &amp; Table Wrapper
+                  </button>
+                </h3>
+                <div id="acc3" class="accordion-collapse collapse" data-bs-parent="#bsAccordion">
+                  <div class="accordion-body small text-body-secondary">
+                    Classes like <code>d-flex</code>, <code>gap-3</code>, <code>shadow-sm</code>, and <code>table-responsive</code> handle layout and overflow without writing custom CSS rules.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Add Application Modal -->
+  <div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <form id="add-app-form" class="modal-content needs-validation" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="addModalLabel">Log New Job Application</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="company-input" class="form-label">Company Name</label>
+            <input id="company-input" type="text" class="form-control" required placeholder="e.g. Northgate Digital">
+            <div class="invalid-feedback">Please enter a company name.</div>
+          </div>
+          <div class="mb-3">
+            <label for="role-input" class="form-label">Role Title</label>
+            <input id="role-input" type="text" class="form-control" required placeholder="e.g. Junior Full Stack Developer">
+            <div class="invalid-feedback">Please enter a role title.</div>
+          </div>
+          <div class="mb-3">
+            <label for="stack-input" class="form-label">Primary Stack</label>
+            <input id="stack-input" type="text" class="form-control" required placeholder="e.g. React, Node.js, PostgreSQL">
+            <div class="invalid-feedback">Please enter the tech stack.</div>
+          </div>
+          <div class="mb-0">
+            <label for="status-input" class="form-label">Current Status</label>
+            <select id="status-input" class="form-select" required>
+              <option value="Applied">Applied</option>
+              <option value="Interview">Interview</option>
+              <option value="Offer">Offer</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Application</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Live Toast Container -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="saved-toast" class="toast align-items-center text-bg-success border-0" role="status" aria-live="polite" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body" id="toast-message">Application added to tracker.</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function () {
+      if (typeof window.bootstrap === "undefined") {
+        document.getElementById("cdn-warning").classList.remove("d-none");
+      }
+
+      const apps = [
+        { company: "Harbourline Tech", role: "Junior Full Stack Developer", stack: "JS, Node, SQL", status: "Interview" },
+        { company: "BrightLeaf Systems", role: "Graduate Web Engineer", stack: "HTML, Bootstrap, PHP", status: "Offer" },
+        { company: "CloudOak Studio", role: "Frontend Developer", stack: "CSS Grid, React", status: "Interview" },
+        { company: "MetricPulse Ltd", role: "Junior Software Dev", stack: "Python, Flask, HTML", status: "Applied" }
+      ];
+
+      let activeFilter = "All";
+      const tbody = document.getElementById("app-tbody");
+
+      const badgeMap = {
+        Interview: "text-bg-primary",
+        Offer: "text-bg-success",
+        Applied: "text-bg-warning"
+      };
+
+      function render() {
+        document.getElementById("stat-total").textContent = apps.length;
+        document.getElementById("stat-interview").textContent = apps.filter((a) => a.status === "Interview").length;
+        document.getElementById("stat-offer").textContent = apps.filter((a) => a.status === "Offer").length;
+        document.getElementById("stat-pending").textContent = apps.filter((a) => a.status === "Applied").length;
+
+        const filtered = activeFilter === "All" ? apps : apps.filter((a) => a.status === activeFilter);
+        tbody.innerHTML = "";
+
+        filtered.forEach((item) => {
+          const tr = document.createElement("tr");
+          const tdCompany = document.createElement("td");
+          tdCompany.className = "fw-semibold";
+          tdCompany.textContent = item.company;
+
+          const tdRole = document.createElement("td");
+          tdRole.textContent = item.role;
+
+          const tdStack = document.createElement("td");
+          tdStack.className = "text-body-secondary small";
+          tdStack.textContent = item.stack;
+
+          const tdStatus = document.createElement("td");
+          const badge = document.createElement("span");
+          badge.className = "badge " + (badgeMap[item.status] || "text-bg-secondary");
+          badge.textContent = item.status;
+          tdStatus.appendChild(badge);
+
+          tr.append(tdCompany, tdRole, tdStack, tdStatus);
+          tbody.appendChild(tr);
+        });
+      }
+
+      document.querySelectorAll("[data-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeFilter = btn.dataset.filter;
+          document.querySelectorAll("[data-filter]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          render();
+        });
+      });
+
+      const form = document.getElementById("add-app-form");
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!form.checkValidity()) {
+          form.classList.add("was-validated");
+          return;
+        }
+
+        const company = document.getElementById("company-input").value.trim();
+        const role = document.getElementById("role-input").value.trim();
+        const stack = document.getElementById("stack-input").value.trim();
+        const status = document.getElementById("status-input").value;
+
+        apps.unshift({ company, role, stack, status });
+        render();
+
+        form.reset();
+        form.classList.remove("was-validated");
+
+        if (window.bootstrap) {
+          const modalEl = document.getElementById("addModal");
+          const modalInstance = window.bootstrap.Modal.getInstance(modalEl);
+          if (modalInstance) modalInstance.hide();
+
+          document.getElementById("toast-message").textContent = `Saved ${company} (${status}).`;
+          window.bootstrap.Toast.getOrCreateInstance(document.getElementById("saved-toast")).show();
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

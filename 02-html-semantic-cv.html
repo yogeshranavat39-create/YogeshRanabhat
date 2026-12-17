@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Example 2: Semantic HTML5 Profile &amp; Validated Form | CET138</title>
+  <!-- Minimal base stylesheet that can be toggled off to inspect pure browser-default HTML5 rendering -->
+  <style id="minimal-style">
+    body {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.6;
+      color: #1e293b;
+      background: #f8fafc;
+    }
+    header, main, section, article, aside, footer {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+    }
+    nav ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      list-style: none;
+      padding: 0;
+      margin: 0.5rem 0 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.5rem;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 0.5rem 0.65rem;
+      text-align: left;
+    }
+    th { background: #f1f5f9; }
+    fieldset {
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.9rem;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-top: 0.6rem;
+    }
+    input, textarea, select {
+      width: 100%;
+      max-width: 460px;
+      padding: 0.45rem;
+      margin-top: 0.25rem;
+      box-sizing: border-box;
+    }
+    button {
+      padding: 0.5rem 0.9rem;
+      cursor: pointer;
+    }
+    figure {
+      margin: 0.75rem 0;
+      padding: 0.75rem;
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <a href="../index.html#section-html">← Back to Portfolio (Section 2: HTML)</a>
+    <div>
+      <button id="toggle-css" type="button">Toggle Reading CSS Off (View Raw HTML)</button>
+      <a href="03-css-layout-lab.html" style="margin-left:0.75rem;">Next: CSS Lab →</a>
+    </div>
+  </div>
+
+  <header>
+    <h1>Semantic HTML5 Graduate Candidate Sheet</h1>
+    <p>
+      This page demonstrates meaningful HTML5 document structure, accessible tables, native zero-JS
+      <code>&lt;details&gt;</code> disclosures, and built-in browser form validation.
+    </p>
+    <nav aria-label="Candidate sheet sections">
+      <ul>
+        <li><a href="#summary">Profile Summary</a></li>
+        <li><a href="#skills-table">Module Matrix</a></li>
+        <li><a href="#faq">Zero-JS Disclosures</a></li>
+        <li><a href="#contact-form">Validated Form</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section id="summary">
+      <h2>1. Profile Summary &amp; Semantic Figure</h2>
+      <article>
+        <h3>Graduate Full Stack Applicant</h3>
+        <p>
+          Completed <time datetime="2026">2026</time> coursework in web architecture, semantic markup,
+          responsive styling, and client-side scripting. Click <strong>"Toggle Reading CSS Off"</strong> above
+          to confirm that this document remains logical and readable with zero stylesheet rules applied.
+        </p>
+
+        <figure>
+          <!-- Inline SVG diagram demonstrates accessible media with alt-equivalent role and figcaption -->
+          <svg width="420" height="72" viewBox="0 0 420 72" role="img" aria-labelledby="svg-title svg-desc">
+            <title id="svg-title">Semantic HTML Document Landmark Hierarchy</title>
+            <desc id="svg-desc">Diagram showing header, nav, main containing sections and articles, and footer.</desc>
+            <rect x="2" y="8" width="90" height="52" rx="6" fill="#e2e8f0" stroke="#475569"/>
+            <text x="47" y="38" text-anchor="middle" font-size="12" font-family="sans-serif">&lt;header&gt;</text>
+            <rect x="108" y="8" width="80" height="52" rx="6" fill="#e2e8f0" stroke="#475569"/>
+            <text x="148" y="38" text-anchor="middle" font-size="12" font-family="sans-serif">&lt;nav&gt;</text>
+            <rect x="204" y="8" width="110" height="52" rx="6" fill="#dbeafe" stroke="#2563eb"/>
+            <text x="259" y="38" text-anchor="middle" font-size="12" font-family="sans-serif">&lt;main&gt;</text>
+            <rect x="330" y="8" width="84" height="52" rx="6" fill="#e2e8f0" stroke="#475569"/>
+            <text x="372" y="38" text-anchor="middle" font-size="12" font-family="sans-serif">&lt;footer&gt;</text>
+          </svg>
+          <figcaption>Figure 1: Page landmarks help screen readers jump straight to main content.</figcaption>
+        </figure>
+      </article>
+    </section>
+
+    <section id="skills-table">
+      <h2>2. Accessible Skills Matrix Table</h2>
+      <p>Uses <code>&lt;caption&gt;</code>, <code>&lt;thead&gt;</code>, <code>&lt;tbody&gt;</code>, <code>scope="col"</code>, and native <code>&lt;progress&gt;</code> elements.</p>
+      <table>
+        <caption>CET138 Module Topic Readiness</caption>
+        <thead>
+          <tr>
+            <th scope="col">Technology</th>
+            <th scope="col">Semantic / Core Focus</th>
+            <th scope="col">Confidence</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">HTML5</th>
+            <td>Landmarks, accessible forms, tables, ARIA labels</td>
+            <td><progress value="92" max="100">92%</progress> 92%</td>
+          </tr>
+          <tr>
+            <th scope="row">CSS3</th>
+            <td>Box model, Flexbox, Grid, custom properties</td>
+            <td><progress value="88" max="100">88%</progress> 88%</td>
+          </tr>
+          <tr>
+            <th scope="row">JavaScript</th>
+            <td>DOM events, state arrays, async/await</td>
+            <td><progress value="85" max="100">85%</progress> 85%</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="faq">
+      <h2>3. Native Zero-JavaScript Interactive Elements</h2>
+      <p>The accordions below work solely via HTML5 <code>&lt;details&gt;</code> and <code>&lt;summary&gt;</code> tags:</p>
+      <details>
+        <summary>Why not just use clickable &lt;div&gt; tags instead of &lt;button&gt;?</summary>
+        <p>
+          A native <code>&lt;button&gt;</code> automatically joins the keyboard Tab order, triggers on Enter or
+          Space, and announces itself as a button to assistive software. A <code>&lt;div&gt;</code> has none of that.
+        </p>
+      </details>
+      <details>
+        <summary>Why pair every &lt;input&gt; with &lt;label for="..."&gt;?</summary>
+        <p>
+          Screen readers read the label when the field receives focus, and clicking the label text focuses the
+          input—especially helpful for checkboxes and mobile touch targets.
+        </p>
+      </details>
+    </section>
+
+    <section id="contact-form">
+      <h2>4. Recruiter Interview Request Form (Native HTML5 Validation)</h2>
+      <p>Try submitting with blank or invalid fields to see the browser's built-in validation rules fire before any script runs.</p>
+      <form id="demo-form">
+        <fieldset>
+          <legend>Company &amp; Role Details</legend>
+          <label for="recruiter-name">Your Name (required, min 2 characters)</label>
+          <input id="recruiter-name" name="recruiterName" type="text" required minlength="2" placeholder="Jane Smith">
+
+          <label for="recruiter-email">Work Email (required, type="email")</label>
+          <input id="recruiter-email" name="recruiterEmail" type="email" required placeholder="jane@company.com">
+
+          <label for="company-site">Company Website (optional, type="url")</label>
+          <input id="company-site" name="companySite" type="url" placeholder="https://example.com">
+
+          <label for="role-choice">Target Role (uses HTML5 &lt;datalist&gt;)</label>
+          <input id="role-choice" name="roleChoice" list="roles-list" required placeholder="Choose or type a role">
+          <datalist id="roles-list">
+            <option value="Junior Full Stack Developer"></option>
+            <option value="Junior Frontend Engineer"></option>
+            <option value="Graduate Software Engineer"></option>
+          </datalist>
+        </fieldset>
+
+        <fieldset>
+          <legend>Interview Scheduling</legend>
+          <label for="interview-date">Preferred Date</label>
+          <input id="interview-date" name="interviewDate" type="date" required>
+
+          <label for="notes">Message</label>
+          <textarea id="notes" name="notes" rows="3" minlength="10" required placeholder="Brief note about the interview..."></textarea>
+        </fieldset>
+
+        <button type="submit">Validate &amp; Submit Form</button>
+        <p id="form-result" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <aside>
+    <h2>Accessibility Check Summary</h2>
+    <p>Every interactive control on this page has an explicit label, logical heading hierarchy (H1 → H2 → H3), and full keyboard accessibility.</p>
+  </aside>
+
+  <footer>
+    <p>CET138 Semantic HTML5 Working Example · <a href="../index.html#section-html">Return to ePortfolio</a></p>
+  </footer>
+
+  <script>
+    const styleTag = document.getElementById("minimal-style");
+    const toggleBtn = document.getElementById("toggle-css");
+    toggleBtn.addEventListener("click", () => {
+      styleTag.disabled = !styleTag.disabled;
+      toggleBtn.textContent = styleTag.disabled
+        ? "Restore Reading CSS"
+        : "Toggle Reading CSS Off (View Raw HTML)";
+    });
+
+    document.getElementById("demo-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("recruiter-name").value.trim();
+      const role = document.getElementById("role-choice").value.trim();
+      document.getElementById("form-result").textContent =
+        `HTML5 validation passed! Ready to send request from ${name} for "${role}".`;
+    });
+  </script>
+</body>
+</html>

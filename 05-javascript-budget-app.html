@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Example 5: Vanilla JavaScript Budget &amp; Async Rates App | CET138</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-alt: #eef2f8;
+      --text: #18202c;
+      --muted: #556275;
+      --border: #d7dfec;
+      --accent: #2563eb;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .topbar a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .topbar a:hover { text-decoration: underline; }
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+      display: grid;
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.35rem;
+    }
+    .muted { color: var(--muted); }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+    .metric {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+    .metric span { font-size: 0.84rem; color: var(--muted); }
+    .metric strong { display: block; font-size: 1.6rem; margin-top: 0.25rem; }
+    .main-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+    input, select {
+      width: 100%;
+      padding: 0.5rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font: inherit;
+      font-size: 0.92rem;
+      margin-bottom: 0.75rem;
+    }
+    button {
+      padding: 0.52rem 0.9rem;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-ghost { background: var(--surface-alt); color: var(--text); border-color: var(--border); }
+    .btn-sm { padding: 0.28rem 0.6rem; font-size: 0.78rem; }
+    .error-msg {
+      background: var(--red-bg);
+      color: var(--red);
+      padding: 0.5rem 0.75rem;
+      border-radius: 7px;
+      font-size: 0.86rem;
+      margin-bottom: 0.75rem;
+    }
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 0.6rem;
+      margin-bottom: 0.75rem;
+    }
+    .filter-bar input, .filter-bar select { margin-bottom: 0; }
+    .tx-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.55rem;
+    }
+    .tx-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.7rem 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .tx-amount { font-weight: 700; }
+    .tx-income { color: var(--green); }
+    .tx-expense { color: var(--red); }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 100px 1fr 70px;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.5rem;
+      font-size: 0.86rem;
+    }
+    .bar-track {
+      height: 10px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .async-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    @media (max-width: 860px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .filter-bar { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="../index.html#section-javascript">← Back to Portfolio (Section 5: JavaScript)</a>
+    <a href="01-fullstack-simulator.html">Back to Demo 1 (Full Stack) →</a>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h1 style="margin-top:0;">Working Example 5: Vanilla JavaScript Budget &amp; Async Rates App</h1>
+      <p class="muted" style="margin-bottom:0;">
+        <strong>What this demonstrates:</strong> Single source of truth state management, safe DOM rendering
+        (<code>textContent</code>), event delegation, <code>filter()</code>/<code>reduce()</code> array transformations,
+        <code>localStorage</code> persistence, and <code>async</code>/<code>await</code> with <code>try</code>/<code>catch</code> error handling.
+      </p>
+    </section>
+
+    <!-- Summary Metrics -->
+    <section class="summary-grid" aria-label="Budget summary">
+      <div class="metric">
+        <span>Total Income</span>
+        <strong id="total-income" class="tx-income">£0.00</strong>
+      </div>
+      <div class="metric">
+        <span>Total Expenses</span>
+        <strong id="total-expense" class="tx-expense">£0.00</strong>
+      </div>
+      <div class="metric">
+        <span>Net Balance</span>
+        <strong id="net-balance">£0.00</strong>
+      </div>
+      <div class="metric">
+        <span>Converted Balance (<span id="active-currency">GBP</span>)</span>
+        <strong id="converted-balance">£0.00</strong>
+      </div>
+    </section>
+
+    <!-- Async / Await Demo Bar -->
+    <section class="card">
+      <h2 style="margin-top:0; font-size:1.1rem;">Asynchronous Data Fetch (<code>async</code> / <code>await</code> + Error Handling)</h2>
+      <div class="async-box">
+        <div>
+          <label for="currency-select" style="display:inline; margin-right:0.5rem;">Target Currency:</label>
+          <select id="currency-select" style="width:auto; display:inline-block; margin-bottom:0;">
+            <option value="GBP" selected>GBP (£)</option>
+            <option value="USD">USD ($)</option>
+            <option value="EUR">EUR (€)</option>
+          </select>
+          <label style="display:inline-flex; align-items:center; gap:0.35rem; margin-left:1rem; font-weight:500;">
+            <input id="simulate-fail" type="checkbox" style="width:auto; margin:0;">
+            Simulate API Error (500)
+          </label>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <span id="async-status" class="muted" style="font-size:0.88rem;" role="status">Rate ready (1.00)</span>
+          <button id="btn-fetch-rate" class="btn-primary" type="button">Fetch Live Rate</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Form + List -->
+    <div class="main-grid">
+      <section class="card">
+        <h2 style="margin-top:0; font-size:1.1rem;">Add Transaction</h2>
+        <div id="form-error" class="error-msg" hidden></div>
+        <form id="tx-form" novalidate>
+          <label for="tx-desc">Description</label>
+          <input id="tx-desc" type="text" placeholder="e.g. Freelance landing page">
+
+          <label for="tx-amount">Amount (£)</label>
+          <input id="tx-amount" type="number" step="0.01" min="0.01" placeholder="e.g. 120.00">
+
+          <label for="tx-type">Type</label>
+          <select id="tx-type">
+            <option value="income">Income (+)</option>
+            <option value="expense" selected>Expense (-)</option>
+          </select>
+
+          <label for="tx-category">Category</label>
+          <select id="tx-category">
+            <option value="Freelance">Freelance</option>
+            <option value="Hosting">Hosting &amp; Tools</option>
+            <option value="Food">Food</option>
+            <option value="Transport">Transport</option>
+            <option value="Other">Other</option>
+          </select>
+
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button class="btn-primary" type="submit">Add Entry</button>
+            <button id="btn-reset" class="btn-ghost" type="button">Reset Sample Data</button>
+          </div>
+        </form>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:1.15rem 0;">
+        <h3 style="margin:0 0 0.65rem; font-size:0.98rem;">Expense Breakdown by Category</h3>
+        <div id="category-bars"></div>
+      </section>
+
+      <section class="card">
+        <h2 style="margin-top:0; font-size:1.1rem;">Transaction History (Event Delegation &amp; Filtering)</h2>
+        <div class="filter-bar">
+          <input id="search-input" type="search" placeholder="Search description...">
+          <select id="filter-type">
+            <option value="all">All Types</option>
+            <option value="income">Income Only</option>
+            <option value="expense">Expenses Only</option>
+          </select>
+          <select id="sort-order">
+            <option value="newest">Newest First</option>
+            <option value="highest">Highest Amount</option>
+          </select>
+        </div>
+        <ul id="tx-list" class="tx-list"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "cet138-js-budget-v1";
+      const CURRENCY_SYMBOLS = { GBP: "£", USD: "$", EUR: "€" };
+      const MOCK_RATES = { GBP: 1.0, USD: 1.28, EUR: 1.17 };
+
+      const SAMPLE_ITEMS = [
+        { id: "t1", desc: "Junior Portfolio Freelance Fix", amount: 450, type: "income", category: "Freelance", createdAt: 1700000100000 },
+        { id: "t2", desc: "Cloud VPS & Domain Renewal", amount: 36.5, type: "expense", category: "Hosting", createdAt: 1700000200000 },
+        { id: "t3", desc: "Weekly Groceries", amount: 54.2, type: "expense", category: "Food", createdAt: 1700000300000 },
+        { id: "t4", desc: "Train Ticket to Interview", amount: 28.0, type: "expense", category: "Transport", createdAt: 1700000400000 }
+      ];
+
+      const state = {
+        items: loadItems(),
+        currency: "GBP",
+        rate: 1.0
+      };
+
+      function loadItems() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : structuredClone(SAMPLE_ITEMS);
+        } catch (err) {
+          return structuredClone(SAMPLE_ITEMS);
+        }
+      }
+
+      function saveItems() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
+        } catch (err) {
+          // Ignore storage restrictions
+        }
+      }
+
+      // Async Promise simulator demonstrating async/await + try/catch
+      function mockFetchExchangeRate(targetCurrency, shouldFail) {
+        return new Promise((resolve, reject) => {
+          setTimeout(() => {
+            if (shouldFail) {
+              reject(new Error("HTTP 500: Exchange rate service temporarily unavailable."));
+              return;
+            }
+            resolve({ currency: targetCurrency, rate: MOCK_RATES[targetCurrency] || 1.0 });
+          }, 550);
+        });
+      }
+
+      async function handleRateFetch() {
+        const statusEl = document.getElementById("async-status");
+        const btn = document.getElementById("btn-fetch-rate");
+        const target = document.getElementById("currency-select").value;
+        const shouldFail = document.getElementById("simulate-fail").checked;
+
+        btn.disabled = true;
+        statusEl.textContent = "Loading rate asynchronously...";
+        statusEl.style.color = "var(--muted)";
+
+        try {
+          const data = await mockFetchExchangeRate(target, shouldFail);
+          state.currency = data.currency;
+          state.rate = data.rate;
+          statusEl.textContent = `Updated: 1 GBP = ${data.rate.toFixed(2)} ${data.currency}`;
+          statusEl.style.color = "var(--green)";
+          render();
+        } catch (err) {
+          statusEl.textContent = `Caught Error: ${err.message}`;
+          statusEl.style.color = "var(--red)";
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      function renderSummary() {
+        const totals = state.items.reduce(
+          (acc, item) => {
+            if (item.type === "income") acc.income += item.amount;
+            else acc.expense += item.amount;
+            return acc;
+          },
+          { income: 0, expense: 0 }
+        );
+
+        const net = totals.income - totals.expense;
+        const sym = CURRENCY_SYMBOLS[state.currency] || "£";
+
+        document.getElementById("total-income").textContent = `£${totals.income.toFixed(2)}`;
+        document.getElementById("total-expense").textContent = `£${totals.expense.toFixed(2)}`;
+        document.getElementById("net-balance").textContent = `£${net.toFixed(2)}`;
+        document.getElementById("active-currency").textContent = state.currency;
+        document.getElementById("converted-balance").textContent = `${sym}${(net * state.rate).toFixed(2)}`;
+      }
+
+      function renderCategoryBars() {
+        const container = document.getElementById("category-bars");
+        container.innerHTML = "";
+
+        const expenses = state.items.filter((i) => i.type === "expense");
+        const totalExpense = expenses.reduce((sum, i) => sum + i.amount, 0);
+
+        if (!totalExpense) {
+          const p = document.createElement("p");
+          p.className = "muted";
+          p.textContent = "Add an expense to see category percentages.";
+          container.appendChild(p);
+          return;
+        }
+
+        const grouped = expenses.reduce((map, item) => {
+          map[item.category] = (map[item.category] || 0) + item.amount;
+          return map;
+        }, {});
+
+        Object.entries(grouped).forEach(([cat, amount]) => {
+          const pct = Math.round((amount / totalExpense) * 100);
+          const row = document.createElement("div");
+          row.className = "bar-row";
+
+          const label = document.createElement("span");
+          label.textContent = cat;
+
+          const track = document.createElement("div");
+          track.className = "bar-track";
+          const fill = document.createElement("div");
+          fill.className = "bar-fill";
+          fill.style.width = pct + "%";
+          track.appendChild(fill);
+
+          const val = document.createElement("span");
+          val.style.textAlign = "right";
+          val.textContent = `£${amount.toFixed(0)} (${pct}%)`;
+
+          row.append(label, track, val);
+          container.appendChild(row);
+        });
+      }
+
+      function renderList() {
+        const listEl = document.getElementById("tx-list");
+        const query = document.getElementById("search-input").value.trim().toLowerCase();
+        const typeFilter = document.getElementById("filter-type").value;
+        const sortBy = document.getElementById("sort-order").value;
+
+        const visible = state.items
+          .filter((item) => (typeFilter === "all" ? true : item.type === typeFilter))
+          .filter((item) => item.desc.toLowerCase().includes(query))
+          .sort((a, b) => (sortBy === "highest" ? b.amount - a.amount : b.createdAt - a.createdAt));
+
+        listEl.innerHTML = "";
+        if (!visible.length) {
+          const li = document.createElement("li");
+          li.className = "tx-item muted";
+          li.textContent = "No matching transactions found.";
+          listEl.appendChild(li);
+          return;
+        }
+
+        visible.forEach((item) => {
+          const li = document.createElement("li");
+          li.className = "tx-item";
+
+          const info = document.createElement("div");
+          const title = document.createElement("strong");
+          title.textContent = item.desc; // Safe textContent avoids XSS
+          const meta = document.createElement("div");
+          meta.className = "muted";
+          meta.style.fontSize = "0.82rem";
+          meta.textContent = `${item.category} · ${item.type}`;
+          info.append(title, meta);
+
+          const right = document.createElement("div");
+          right.style.display = "flex";
+          right.style.alignItems = "center";
+          right.style.gap = "0.65rem";
+
+          const amt = document.createElement("span");
+          amt.className = "tx-amount " + (item.type === "income" ? "tx-income" : "tx-expense");
+          amt.textContent = `${item.type === "income" ? "+" : "-"}£${item.amount.toFixed(2)}`;
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn-ghost btn-sm";
+          delBtn.dataset.deleteId = item.id;
+          delBtn.textContent = "Delete";
+
+          right.append(amt, delBtn);
+          li.append(info, right);
+          listEl.appendChild(li);
+        });
+      }
+
+      function render() {
+        renderSummary();
+        renderCategoryBars();
+        renderList();
+      }
+
+      // Form validation & creation
+      document.getElementById("tx-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const errBox = document.getElementById("form-error");
+        const desc = document.getElementById("tx-desc").value.trim();
+        const amount = Number(document.getElementById("tx-amount").value);
+        const type = document.getElementById("tx-type").value;
+        const category = document.getElementById("tx-category").value;
+
+        if (desc.length < 2) {
+          errBox.hidden = false;
+          errBox.textContent = "Please enter a description (at least 2 characters).";
+          return;
+        }
+        if (!Number.isFinite(amount) || amount <= 0) {
+          errBox.hidden = false;
+          errBox.textContent = "Please enter a valid positive amount.";
+          return;
+        }
+
+        errBox.hidden = true;
+        state.items.push({
+          id: "t-" + Date.now(),
+          desc,
+          amount,
+          type,
+          category,
+          createdAt: Date.now()
+        });
+
+        saveItems();
+        e.target.reset();
+        render();
+      });
+
+      // Single delegated listener handles all Delete buttons
+      document.getElementById("tx-list").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-delete-id]");
+        if (!btn) return;
+        state.items = state.items.filter((item) => item.id !== btn.dataset.deleteId);
+        saveItems();
+        render();
+      });
+
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        state.items = structuredClone(SAMPLE_ITEMS);
+        saveItems();
+        render();
+      });
+
+      ["search-input", "filter-type", "sort-order"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", renderList);
+      });
+
+      document.getElementById("btn-fetch-rate").addEventListener("click", handleRateFetch);
+
+      render();
+    })();
+  </script>
+</body>
+</html>
